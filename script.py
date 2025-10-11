@@ -1,6 +1,21 @@
+
 from pygame import *
 from random import randint
 
+import sounddevice as sd
+import numpy as np
+
+sr = 16000
+block = 100
+mic_level = 0.0
+THRESH = 0.008
+
+def audio_cb(indata, time, status):
+    global mic_level
+    if status:
+        return
+    rms = float(np.sqrt(np.mean(indata**2)))
+    mic_level = 0.85 * mic_level + 0.15 rms
 init()
 WIDTH = 1200
 HEIGHT = 800
@@ -9,10 +24,12 @@ clock = time.Clock()
 
 # Загрузка изображений
 bird_img = transform.scale(image.load("images/img2.png").convert_alpha(), (120, 120))
-pipe_img = transform.scale(image.load("/home/xdyma/PyCharmMiscProject/images/98465342.png").convert_alpha(), (140, 500))
+pipe_img = transform.scale(image.load("images/98465342.png").convert_alpha(), (140, 500))
+bg_img = transform.scale(image.load("images/img0.png").convert_alpha(), (1200, 800))
+
 
 pipe_flipped_img = transform.flip(pipe_img, False, True)
-bg_img = transform.scale(image.load("images/img0.png").convert_alpha(), (1200, 800))
+
 
 
 
@@ -34,6 +51,8 @@ main_font = font.Font(None, 100)
 score = 0
 lose = False
 y_vel = 2
+
+with sd.InputStream(samplerate=sr, channels=1, blocksize=block, callback=audio_cb)
 
 while True:
     for e in event.get():
@@ -67,7 +86,7 @@ while True:
     window.blit(score_text, (center_text, 40))
 
     keys = key.get_pressed()
-    if keys[K_w] and not lose:
+    if mic_level > THRESH and not lose:
         player_rect.y -= 15
     else:
         player_rect.y += 6
